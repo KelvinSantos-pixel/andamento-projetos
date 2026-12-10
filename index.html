@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-client="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Andamento dos projetos</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="claude:search" content="Painel de acompanhamento de três projetos de clientes, com entregas, prazos e materiais pendentes. Mostra quantos dias faltam para cada retorno e o estado de cada item. Funciona como um quadro de horários ou checklist de entregas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Archivo:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: trabalho, direto, como um quadro de horários de estação
+   IDEA: timetable suíço — cada projeto é uma "partida" com hora marcada (prazo)
+   PICTURE: a grade de prazos no topo, números grandes de dias restantes
+   COLOUR and TYPE: branco, preto, vermelho sinal, um cinza; Archivo largo 800 + Archivo
+   LAYOUT: margem esquerda rígida, numerais grandes na coluna da esquerda, régua grossa no topo */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#d9d9d9,#2c2c2c);--red:#e4002b;--soft:light-dark(#f4f4f4,#181818)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1,h2,.big{font-family:Archivo,system-ui,sans-serif;font-stretch:112%;font-weight:800;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,52px);border-top:10px solid var(--ink);padding-top:18px}
+.sub{color:var(--grey);margin:10px 0 0;max-width:62ch}
+.board{margin-top:28px;border-top:3px solid var(--ink)}
+.row{display:grid;grid-template-columns:minmax(0,140px) minmax(0,1fr) minmax(0,170px);gap:20px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
+.row:hover .nm{color:var(--red)}
+.big{font-size:clamp(44px,7vw,72px);font-variant-numeric:tabular-nums}
+.big small{font-size:16px;font-weight:600;font-stretch:100%;color:var(--grey);margin-left:6px}
+.big.late{color:var(--red)}
+.nm{font-size:22px;font-weight:600}
+.meta{color:var(--grey);font-size:14px}
+.bar{height:8px;background:var(--soft);margin-top:8px}.bar i{display:block;height:100%;background:var(--ink)}
+.when{text-align:right;font-weight:600;white-space:nowrap}
+.when span{display:block;color:var(--grey);font-weight:400;font-size:14px}
+.nav{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:22px}
+.nav a{color:var(--ink);font-weight:600;padding:10px 0;min-height:44px}
+.proj{border-top:10px solid var(--ink);margin-top:56px;padding-top:18px}
+h2{font-size:clamp(28px,4vw,40px)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;margin-top:22px}
+h3{font-size:17px;margin:0 0 6px;border-bottom:3px solid var(--ink);padding-bottom:6px}
+ul{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.tag{font-size:13px;font-weight:600;white-space:nowrap;padding:2px 8px;align-self:start}
+.t-todo{background:var(--soft);color:var(--grey)}
+.t-doing{background:var(--ink);color:var(--bg)}
+.t-wait{background:var(--red);color:#fff}
+.t-done{border:1px solid var(--ink)}
+.note{margin-top:18px;padding:14px 16px;background:var(--soft);font-size:15px}
+.note b{color:var(--red)}
+.d{display:block;color:var(--grey);font-size:14px}.bar.sm{display:block;height:4px;margin-top:6px}.note a{color:inherit;font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:22px;font-size:14px;color:var(--grey)}
+footer{color:var(--grey);font-size:14px;border-top:1px solid var(--line);margin-top:56px;padding-top:16px}
+@media(max-width:700px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,90px) minmax(0,1fr)}.when{grid-column:2;text-align:left}}
+</style>
+</head>
+<body>
+<main class="band">
+<h1>Projetos em andamento</h1>
+<p class="sub">Andamento dos projetos combinados na reunião de 09/12: o que vamos entregar, quanto já está pronto e o que precisamos receber para seguir.</p>
+<div class="board" id="board"></div>
+<div class="legend">
+<span><span class="tag t-todo">A fazer</span></span>
+<span><span class="tag t-doing">Em andamento</span></span>
+<span><span class="tag t-wait">Aguardando cliente</span></span>
+<span><span class="tag t-done">Pronto</span></span>
+</div>
+<nav class="nav" id="nav"></nav>
+<div id="projects"></div>
+<footer>Última atualização: 10/12/2026, 00h · Dúvidas ou materiais: fale direto com o Kelvin.</footer>
+</main>
+<script>
+{
+const S={todo:['t-todo','A fazer'],doing:['t-doing','Em andamento'],wait:['t-wait','Aguardando cliente'],done:['t-done','Pronto']};
+const CLIENT=document.documentElement.dataset.client==='1';
+const P=[
+{id:'rma',name:'RMA Transportes · Frete Brás',due:'2026-12-14',
+ pend:[
+  ['Apresentação comercial da RMA','wait'],
+  ['Fotos e marketing: logotipo, operação, veículos, fretes','wait'],
+  ['Acesso autorizado à plataforma Frete Brás (combinar por conversa direta)','wait'],
+  ['Tabela de seguro de carga','wait'],
+  ['Link do Instagram da RMA','wait']],
+ dev:[
+  ['Cotador automático de fretes com seguro de carga','doing',70,'Rota por CEP, veículo, prazo e preço já funcionam e foram testados; falta o seguro de carga'],
+  ['Robô de preços de frete do mercado','todo',0],
+  ['Inteligência de mercado (market share) de fretes e preços','todo',0],
+  ['Empresas atendidas pelos transportadores (conforme dados)','todo',0],
+  ['Robô de padrões de preços e cotações','todo',0],
+  ['Análise de irregularidades e padrões de fraude (motoristas e clientes)','todo',0],
+  ['Avaliação do Instagram e da comunicação da marca','todo',0]],
+ cnote:'<b>Próximo passo:</b> o cotador de fretes já calcula rota, veículo, prazo e preço; entra o seguro assim que recebermos a tabela. As demais automações começam com os materiais ao lado. Por segurança, não envie login ou senha por mensagem.'},
+{id:'recanto',name:'Recanto Almeida',due:'2026-12-15',
+ pend:[
+  ['Nome da atendente virtual','wait'],
+  ['Confirmar: horário de entrada e saída, quartos e camas, pets, roupa de cama, carvão, regras de som, Wi-Fi, valores e pagamento','wait'],
+  ['Confirmar se aceita eventos e batismo na piscina','wait']],
+ dev:[
+  ['Site institucional','doing',90,'No ar; novas seções ("Um dia no Recanto" e "Monte sua estadia") prontas para publicar'],
+  ['Atendente com IA nos parâmetros da Amanda','todo',0],
+  ['Avaliação do Instagram atual','todo',0],
+  ['Estudo da lógica de campanhas no Instagram','todo',0],
+  ['Estratégia digital: materiais e oportunidades','todo',0]],
+ cnote:'Veja o site: <a href="https://kelvinsantos-pixel.github.io/recanto-almeida/">kelvinsantos-pixel.github.io/recanto-almeida</a>. As confirmações ao lado entram no site e nas respostas da atendente.'},
+{id:'suprema',name:'Suprema',due:'2026-12-18',
+ pend:[['Link do Instagram da Suprema','wait']],
+ dev:[
+  ['Estudo de oportunidades de mercado e expansão comercial','doing',0],
+  ['Avaliação do Instagram','todo',0],
+  ['Análise de posicionamento digital e comunicação','todo',0],
+  ['Oportunidades de melhoria e divulgação','todo',0]],
+ cnote:'Para avaliar o Instagram, precisamos do link do perfil.'}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const t=new Date();const today=new Date(t.getFullYear(),t.getMonth(),t.getDate());
+const days=d=>{const[y,m,dd]=d.split('-').map(Number);return Math.round((new Date(y,m-1,dd)-today)/864e5)};
+const br=d=>d.split('-').reverse().slice(0,2).join('/');
+const items=p=>p.pend.concat(p.dev);
+const pct=p=>Math.round(p.dev.reduce((t,x)=>t+(x[1]==='done'?100:x[2]||0),0)/p.dev.length);
+document.getElementById('board').innerHTML=P.map(p=>{
+ const d=days(p.due),w=p.pend.filter(x=>x[1]==='wait').length;
+ const lbl=d<0?'atrasado':d===1?'dia':'dias';
+ return `<a class="row" href="#${p.id}"><div class="big${d<=2?' late':''}">${Math.abs(d)}<small>${lbl}</small></div>
+ <div><div class="nm">${esc(p.name)}</div><div class="meta">${pct(p)}% pronto · ${p.dev.length} entregas${w?` · ${w} aguardando cliente`:''}</div><div class="bar"><i style="width:${pct(p)}%"></i></div></div>
+ <div class="when">Retorno ${br(p.due)}<span>${['dom','seg','ter','qua','qui','sex','sáb'][new Date(p.due+'T12:00').getDay()]}</span></div></a>`}).join('');
+document.getElementById('nav').innerHTML=P.map(p=>`<a href="#${p.id}">${esc(p.name)}</a>`).join('');
+const list=(h,a)=>a.length?`<div><h3>${h}</h3><ul>${a.map(([n,s,v,d])=>`<li><span>${esc(n)}${d?`<span class="d">${esc(d)}</span>`:''}${v!=null?`<span class="bar sm"><i style="width:${s==='done'?100:v}%"></i></span>`:''}</span><span class="tag ${S[s][0]}">${v!=null&&s!=='done'?v+'% · ':''}${S[s][1]}</span></li>`).join('')}</ul></div>`:'';
+document.getElementById('projects').innerHTML=P.map(p=>`<section class="proj" id="${p.id}"><h2>${esc(p.name)}</h2>
+ <p class="meta">Retorno previsto ${br(p.due)}</p>
+ <div class="cols">${list('O que vamos entregar',p.dev)}${list('O que falta receber do cliente',p.pend)}</div>
+ <div class="note">${CLIENT?p.cnote:p.note}</div></section>`).join('');
+}
+</script>
+</body>
+</html>
