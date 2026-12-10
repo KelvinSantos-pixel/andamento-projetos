@@ -188,7 +188,7 @@ const SEG={rma:{kind:'road',h:130,list:'Paradas do caminho',label:'Transporte e 
 const DST={rma:['a avaliação da marca e da comunicação','a comunicação e o Instagram','os robôs de preço e o market share','o cotador, que só falta o seguro','a conferência dos preços do cotador'],recanto:['a atendente virtual','o site e as respostas da atendente'],suprema:['o estudo das tabelas e o teste do orçamentador','a avaliação do Instagram e do posicionamento']};
 const seg=p=>SEG[p.id]||SEG.rma;
 function drawRoute(svg,p){const k=seg(p).kind;if(k==='trail')return drawTrail(svg,p);if(k==='build')return drawBuild(svg,p);return drawRoad(svg,p)}
-const stopG=(p,i,inner,x,y,small)=>`<g class="stop" data-i="${i}" tabindex="0" role="button" aria-label="${i+1}: ${esc(p.dev[i][0])}">${inner}<text x="${x}" y="${y+4}" text-anchor="middle" font-size="${small?10:11}" font-weight="700" fill="#16213a" pointer-events="none">${i+1}</text></g>`;
+const stopG=(p,i,inner,x,y,small)=>`<g class="stop" data-i="${i}" tabindex="0" role="button" aria-label="${i+1}: ${esc(p.dev[i][0])}"><circle cx="${x}" cy="${y}" r="${small?16:18}" fill="transparent"/>${inner}<text x="${x}" y="${y+4}" text-anchor="middle" font-size="${small?10:11}" font-weight="700" fill="#16213a" pointer-events="none">${i+1}</text></g>`;
 const pill=v=>`<g transform="translate(0,-44)"><rect x="-26" y="-18" width="52" height="24" rx="12" fill="#16213a"/><text x="0" y="-1" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${v}%</text></g>`;
 const finish=(svg,g,tgt)=>{svg.innerHTML=g;if(!svg.dataset.seen){svg.dataset.go=tgt;if(svg.dataset.want)drive(svg)}};
 const TOUCAN=`<g><path d="M-16 2 q-10 6 -16 2 q8 -2 10 -8z" fill="#16213a"/><ellipse cx="-2" cy="0" rx="16" ry="10" fill="#1d2433"/><ellipse cx="-4" cy="-1" rx="9" ry="6" fill="#2c3550"/><circle cx="9" cy="-3" r="6.5" fill="#fff7e0"/><path d="M13 -8 q22 -2 26 8 q-14 4 -26 0z" fill="#f6a623"/><path d="M13 0 q14 4 26 0 q-12 6 -26 3z" fill="#e8590c"/><path d="M36 -2 q3 2 3 2 l-4 0z" fill="#16213a"/><circle cx="10" cy="-5" r="2.6" fill="#2f86c9"/><circle cx="10" cy="-5" r="1.2" fill="#16213a"/><path d="M-8 9 l-3 6 M0 9 l-2 6" stroke="#16213a" stroke-width="2"/></g>`;
@@ -242,7 +242,7 @@ function drawRoad(svg,p){
  let g=`<rect x="${x0-14}" y="${y-11}" width="${x1-x0+28}" height="22" rx="11" fill="#c9d1df"/>`;
  g+=`<rect x="${x0-14}" y="${y-11}" width="${Math.max(22,tx-x0+14)}" height="22" rx="11" fill="#3b5995"/>`;
  g+=`<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="#fff" stroke-width="2" stroke-dasharray="10 10" opacity=".8"/>`;
- xs.forEach((x,i)=>{const on=p.dev[i][1]>0;g+=`<g class="stop" data-i="${i}" tabindex="0" role="button" aria-label="Parada ${i+1}: ${esc(p.dev[i][0])}"><circle cx="${x}" cy="${y}" r="${small?9:11}" fill="${on?'#fff':'#eef1f7'}" stroke="${on?'#f08a24':'#9aa6bd'}" stroke-width="3"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="${small?10:11}" font-weight="700" fill="#16213a" pointer-events="none">${i+1}</text></g>`});
+ xs.forEach((x,i)=>{const on=p.dev[i][1]>0;g+=`<g class="stop" data-i="${i}" tabindex="0" role="button" aria-label="Parada ${i+1}: ${esc(p.dev[i][0])}"><circle cx="${x}" cy="${y}" r="${small?16:18}" fill="transparent"/><circle cx="${x}" cy="${y}" r="${small?9:11}" fill="${on?'#fff':'#eef1f7'}" stroke="${on?'#f08a24':'#9aa6bd'}" stroke-width="3"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="${small?10:11}" font-weight="700" fill="#16213a" pointer-events="none">${i+1}</text></g>`});
  g+=`<g transform="translate(${x1+16},${y})"><line x1="0" y1="10" x2="0" y2="-52" stroke="#16213a" stroke-width="3"/><path d="M0 -52h26l-7 9 7 9H0z" fill="#f08a24"/></g>`;
  g+=`<text x="${x1+16}" y="${y+30}" text-anchor="end" font-size="13" font-weight="700" fill="#16213a">Retorno ${br(p.due)}</text>`;
  g+=`<text x="${x0-14}" y="${y+30}" font-size="13" fill="#5a6478">Início 09/12</text>`;
@@ -279,7 +279,7 @@ function render(){
  document.getElementById('parte').innerHTML=`<h2>${CLIENT?'Sua parte agora':'Pendências do Regis'}</h2><p class="sub">${tot?'O que falta enviar para a gente seguir:':'Nada pendente.'}</p>${tot?`<div class="big">${tot} ${tot===1?'item':'itens'}</div>`:''}<ul>${P.map(p=>{const f=p.pend.filter(x=>!x.enviado);return f.length?`<li><b>${esc(p.name.split(' · ')[0])}</b><span>Destrava ${esc(f[0].destrava||'o andamento')}</span><em>${f.length}</em></li>`:`<li class="ok"><b>${esc(p.name.split(' · ')[0])}</b><span>Tudo enviado</span><em>✓</em></li>`}).join('')}</ul>${tot?`<a class="go" href="#" id="gofirst">${LIVE?'Marcar o que já enviei':'Ver a lista do que falta'}</a>`:''}<p class="exp">${LIVE?'Ao marcar um item, ele aparece como enviado na hora, para o Kelvin.':'Combinado na reunião de 09/12.'}</p>`;
  document.getElementById('fab').hidden=!(LIVE&&CLIENT);
  routes=[...document.querySelectorAll('.route svg')];
- if(ro)ro.disconnect();ro=new ResizeObserver(()=>routes.forEach(s=>drawRoute(s,DATA.find(p=>p.id===s.dataset.id))));routes.forEach(s=>ro.observe(s));
+ if(ro)ro.disconnect();ro=new ResizeObserver(()=>routes.forEach(s=>drawRoute(s,DATA.find(p=>p.id===s.dataset.id))));routes.forEach(s=>{ro.observe(s);drawRoute(s,DATA.find(p=>p.id===s.dataset.id))});
  document.querySelectorAll('[data-k]').forEach(el=>{if(!counted.has(el.dataset.k)&&el.dataset.k.startsWith('t-'))count(el)});
  document.querySelectorAll('section').forEach(sec=>{if(!shown.has(sec.id))io.observe(sec)});
  const st=document.getElementById('live');st.className='live'+(LIVE?' on':'');st.textContent=LIVE?`Ao vivo · atualizado às ${new Date(LAST).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`:(CLIENT?'Sem conexão · mostrando os dados de 10/12':'Notas internas · a versão ao vivo é a página do Regis');
@@ -305,10 +305,10 @@ async function load(){
 const CK='painel-codigo';
 const getCode=()=>{try{return localStorage.getItem(CK)||''}catch(e){return ''}};
 const gate=document.getElementById('gate'),gin=document.getElementById('gin'),gmsg=document.getElementById('gmsg');
-let pending=null,onCancel=null,opener=null;
-const openGate=(msg)=>{opener=opener||document.activeElement;gmsg.textContent=msg||'';gin.value='';gate.hidden=false;gin.focus()};
-const closeGate=()=>{gate.hidden=true;if(opener&&opener.isConnected)opener.focus();opener=null};
-const ask=(fn,cancel,from)=>{const c=getCode();if(c){fn(c);return}pending=fn;onCancel=cancel||null;opener=from||document.activeElement;openGate('')};
+let pending=null,onCancel=null,opener=null,lastOpener=null;
+const openGate=(msg)=>{opener=opener||(lastOpener&&lastOpener.isConnected?lastOpener:null)||document.activeElement;gmsg.textContent=msg||'';gin.value='';gate.hidden=false;gin.focus()};
+const closeGate=()=>{gate.hidden=true;const o=opener;lastOpener=o;opener=null;if(o&&o.isConnected){o.focus();setTimeout(()=>{if(o.isConnected&&gate.hidden&&document.activeElement!==o)o.focus()},0)}};
+const ask=(fn,cancel,from)=>{const c=getCode();if(c){fn(c);return}pending=fn;onCancel=cancel||null;lastOpener=null;opener=from||document.activeElement;openGate('')};
 const cancelGate=()=>{if(gate.hidden)return;const f=onCancel;pending=null;onCancel=null;if(f)f();closeGate()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')cancelGate()});
 gate.addEventListener('click',e=>{if(e.target===gate)cancelGate()});
