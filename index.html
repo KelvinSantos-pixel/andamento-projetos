@@ -150,9 +150,10 @@ const P=[
   ['Empresas atendidas pelos transportadores',0],
   ['Robô de padrões de preços e cotações',0],
   ['Análise de irregularidades e fraude',0],
-  ['Estudo de marketing do Instagram e da comunicação',0,'Estudo de marketing a partir do Instagram da RMA']],
+  ['Estudo de marketing do Instagram e da comunicação',0,'Estudo de marketing a partir do Instagram da RMA'],
+  ['Site institucional (esboço)',100,'Esboço atualizado e no ar para avaliação']],
 
- cnote:'As automações começam assim que recebermos os materiais. Por segurança, não envie login ou senha por mensagem.'},
+ cnote:'Veja o esboço do site: <a href="https://kelvinsantos-pixel.github.io/grupo-almeida/">kelvinsantos-pixel.github.io/grupo-almeida</a>. As automações começam assim que recebermos os materiais. Por segurança, não envie login ou senha por mensagem.'},
 {id:'recanto',name:'Recanto Almeida',logo:RECANTO,due:'2026-12-15',
  pend:['Nome da atendente virtual','Horário de entrada e saída, quartos e camas, pets, roupa de cama, carvão, som, Wi-Fi, valores e pagamento'],
  dev:[
@@ -292,7 +293,7 @@ async function load(){
   const r=await fetch(`${API}/rest/v1/projetos?select=*,entregas(*),pendencias(*),comentarios(*)&order=ordem`,{headers:H});
   if(!r.ok)throw new Error(r.status);
   const rows=await r.json();
-  DATA=rows.map(x=>{const f=FALL.find(p=>p.id===x.id)||{};return{id:x.id,name:x.nome,due:x.retorno,logo:f.logo,ini:f.ini||x.nome[0],note:f.note||'',cnote:x.nota_cliente?esc(x.nota_cliente).replace(/kelvinsantos-pixel\.github\.io\/recanto-almeida/,'<a href="https://kelvinsantos-pixel.github.io/recanto-almeida/">kelvinsantos-pixel.github.io/recanto-almeida</a>'):'',
+  DATA=rows.map(x=>{const f=FALL.find(p=>p.id===x.id)||{};return{id:x.id,name:x.nome,due:x.retorno,logo:f.logo,ini:f.ini||x.nome[0],note:f.note||'',cnote:x.nota_cliente?esc(x.nota_cliente).replace(/kelvinsantos-pixel\.github\.io\/(recanto-almeida|grupo-almeida)\/?/g,(m,s)=>`<a href="https://kelvinsantos-pixel.github.io/${s}/">kelvinsantos-pixel.github.io/${s}</a>`):'',
    dev:x.entregas.sort((a,b)=>a.ordem-b.ordem).map(e=>[e.nome,e.pct,e.detalhe]),
    pend:x.pendencias.sort((a,b)=>a.ordem-b.ordem),
    com:x.comentarios.sort((a,b)=>a.criado_em<b.criado_em?-1:1)}});
