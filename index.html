@@ -5,131 +5,114 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Andamento dos projetos</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="claude:search" content="Painel de acompanhamento de três projetos de clientes, com entregas, prazos e materiais pendentes. Mostra quantos dias faltam para cada retorno e o estado de cada item. Funciona como um quadro de horários ou checklist de entregas.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Archivo:wght@400;600&display=swap" rel="stylesheet">
+<meta name="claude:search" content="Painel de acompanhamento de três projetos de clientes. Cada projeto mostra a porcentagem pronta, os dias até o retorno, as entregas com barra de progresso e o que falta receber do cliente. Visual limpo de ferramenta de gestão, parecido com um quadro de status de projetos.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: trabalho, direto, como um quadro de horários de estação
-   IDEA: timetable suíço — cada projeto é uma "partida" com hora marcada (prazo)
-   PICTURE: a grade de prazos no topo, números grandes de dias restantes
-   COLOUR and TYPE: branco, preto, vermelho sinal, um cinza; Archivo largo 800 + Archivo
-   LAYOUT: margem esquerda rígida, numerais grandes na coluna da esquerda, régua grossa no topo */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#d9d9d9,#2c2c2c);--red:#e4002b;--soft:light-dark(#f4f4f4,#181818)}
+/* VOICE: ferramenta de trabalho, calma e legível
+   IDEA: quadro de status de projeto, como um board de gestão
+   PICTURE: três blocos com a porcentagem grande e uma barra por entrega
+   COLOUR and TYPE: fundo cinza claro, blocos brancos, azul para progresso, vermelho só para o que trava; Inter
+   LAYOUT: uma coluna, resumo no topo, um bloco por projeto, entregas à esquerda e pendências à direita */
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f6,#0f1115);--panel:light-dark(#fff,#181b21);--ink:light-dark(#111827,#f3f4f6);--mute:light-dark(#5b6472,#a3abb8);--line:light-dark(#e5e7eb,#2a2f38);--track:light-dark(#eceef2,#262a33);--blue:light-dark(#2563eb,#6b9bff);--red:light-dark(#c62828,#ff7b72);--redbg:light-dark(#fdecec,#2c1717)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(28px,4vw,64px) max(5vw,16px);max-width:1240px;margin:0 auto}
-h1,h2,.big{font-family:Archivo,system-ui,sans-serif;font-stretch:112%;font-weight:800;line-height:1.05;text-wrap:balance;margin:0}
-h1{font-size:clamp(32px,5vw,52px);border-top:10px solid var(--ink);padding-top:18px}
-.sub{color:var(--grey);margin:10px 0 0;max-width:62ch}
-.board{margin-top:28px;border-top:3px solid var(--ink)}
-.row{display:grid;grid-template-columns:minmax(0,140px) minmax(0,1fr) minmax(0,170px);gap:20px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
-.row:hover .nm{color:var(--red)}
-.big{font-size:clamp(44px,7vw,72px);font-variant-numeric:tabular-nums}
-.big small{font-size:16px;font-weight:600;font-stretch:100%;color:var(--grey);margin-left:6px}
-.big.late{color:var(--red)}
-.nm{font-size:22px;font-weight:600}
-.meta{color:var(--grey);font-size:14px}
-.bar{height:8px;background:var(--soft);margin-top:8px}.bar i{display:block;height:100%;background:var(--ink)}
-.when{text-align:right;font-weight:600;white-space:nowrap}
-.when span{display:block;color:var(--grey);font-weight:400;font-size:14px}
-.nav{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:22px}
-.nav a{color:var(--ink);font-weight:600;padding:10px 0;min-height:44px}
-.proj{border-top:10px solid var(--ink);margin-top:56px;padding-top:18px}
-h2{font-size:clamp(28px,4vw,40px)}
-.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;margin-top:22px}
-h3{font-size:17px;margin:0 0 6px;border-bottom:3px solid var(--ink);padding-bottom:6px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+.wrap{max-width:1040px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px)}
+header h1{font-size:clamp(28px,4vw,36px);line-height:1.1;margin:0;font-weight:700;letter-spacing:-.02em}
+header p{color:var(--mute);margin:8px 0 0}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:28px 0 36px}
+.sum a{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;color:inherit;text-decoration:none;display:block}
+.sum a:hover,.sum a:focus-visible{border-color:var(--blue);outline:none}
+.sum .n{font-weight:600}
+.sum .p{font-size:36px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:6px;line-height:1}
+.sum .s{color:var(--mute);font-size:14px;margin-top:8px}
+.bar{height:8px;border-radius:99px;background:var(--track);overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;background:var(--blue);border-radius:99px}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--track);color:var(--mute);white-space:nowrap}
+.chip.red{background:var(--redbg);color:var(--red)}
+section{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,28px);margin-bottom:20px;scroll-margin-top:16px}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px}
+.top h2{font-size:22px;margin:0;font-weight:700;letter-spacing:-.01em;flex:1 1 auto}
+.top .p{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:28px;margin-top:22px}
+h3{font-size:14px;font-weight:600;color:var(--mute);margin:0 0 4px}
 ul{list-style:none;margin:0;padding:0}
-li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
-.tag{font-size:13px;font-weight:600;white-space:nowrap;padding:2px 8px;align-self:start}
-.t-todo{background:var(--soft);color:var(--grey)}
-.t-doing{background:var(--ink);color:var(--bg)}
-.t-wait{background:var(--red);color:#fff}
-.t-done{border:1px solid var(--ink)}
-.note{margin-top:18px;padding:14px 16px;background:var(--soft);font-size:15px}
-.note b{color:var(--red)}
-.d{display:block;color:var(--grey);font-size:14px}.bar.sm{display:block;height:4px;margin-top:6px}.note a{color:inherit;font-weight:600}
-.legend{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:22px;font-size:14px;color:var(--grey)}
-footer{color:var(--grey);font-size:14px;border-top:1px solid var(--line);margin-top:56px;padding-top:16px}
-@media(max-width:700px){.cols{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.row{grid-template-columns:minmax(0,90px) minmax(0,1fr)}.when{grid-column:2;text-align:left}}
+.dl li{padding:12px 0;border-bottom:1px solid var(--line)}
+.dl li:last-child{border-bottom:0}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.row b{font-weight:500}
+.row span{font-size:14px;font-weight:600;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.row span.on{color:var(--blue)}
+.dl .bar{height:6px;margin-top:8px}
+.dl .d{color:var(--mute);font-size:14px;margin-top:4px}
+.wait{background:var(--redbg);border-radius:12px;padding:14px 16px;align-self:start}
+.wait h3{color:var(--red)}
+.wait li{padding:8px 0 8px 22px;position:relative;font-size:15px}
+.wait li::before{content:"";position:absolute;left:2px;top:13px;width:12px;height:12px;border:2px solid var(--red);border-radius:3px}
+.none{color:var(--mute);font-size:15px;padding:8px 0}
+.note{margin-top:18px;color:var(--mute);font-size:15px}
+.note a,.note b{color:var(--ink);font-weight:600}
+footer{color:var(--mute);font-size:14px;margin-top:28px}
+@media(max-width:720px){.sum{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr);gap:18px}}
 </style>
 </head>
 <body>
-<main class="band">
-<h1>Projetos em andamento</h1>
-<p class="sub">Andamento dos projetos combinados na reunião de 09/12: o que vamos entregar, quanto já está pronto e o que precisamos receber para seguir.</p>
-<div class="board" id="board"></div>
-<div class="legend">
-<span><span class="tag t-todo">A fazer</span></span>
-<span><span class="tag t-doing">Em andamento</span></span>
-<span><span class="tag t-wait">Aguardando cliente</span></span>
-<span><span class="tag t-done">Pronto</span></span>
+<div class="wrap">
+<header>
+<h1>Andamento dos projetos</h1>
+<p id="intro">Projetos combinados na reunião de 09/12: quanto já está pronto e o que precisamos receber para seguir.</p>
+</header>
+<nav class="sum" id="sum" aria-label="Resumo"></nav>
+<main id="projects"></main>
+<footer id="foot">Atualizado em 10/12/2026.</footer>
 </div>
-<nav class="nav" id="nav"></nav>
-<div id="projects"></div>
-<footer>Última atualização: 10/12/2026, 00h · Dúvidas ou materiais: fale direto com o Kelvin.</footer>
-</main>
 <script>
 {
-const S={todo:['t-todo','A fazer'],doing:['t-doing','Em andamento'],wait:['t-wait','Aguardando cliente'],done:['t-done','Pronto']};
 const CLIENT=document.documentElement.dataset.client==='1';
 const P=[
 {id:'rma',name:'RMA Transportes · Frete Brás',due:'2026-12-14',
- pend:[
-  ['Apresentação comercial da RMA','wait'],
-  ['Fotos e marketing: logotipo, operação, veículos, fretes','wait'],
-  ['Acesso autorizado à plataforma Frete Brás (combinar por conversa direta)','wait'],
-  ['Tabela de seguro de carga','wait'],
-  ['Link do Instagram da RMA','wait']],
+ pend:['Apresentação comercial da RMA','Fotos e marketing: logotipo, operação, veículos, fretes','Acesso à plataforma Frete Brás (combinar numa conversa)','Tabela de seguro de carga','Link do Instagram da RMA'],
  dev:[
-  ['Cotador automático de fretes com seguro de carga','doing',70,'Rota por CEP, veículo, prazo e preço já funcionam e foram testados; falta o seguro de carga'],
-  ['Robô de preços de frete do mercado','todo',0],
-  ['Inteligência de mercado (market share) de fretes e preços','todo',0],
-  ['Empresas atendidas pelos transportadores (conforme dados)','todo',0],
-  ['Robô de padrões de preços e cotações','todo',0],
-  ['Análise de irregularidades e padrões de fraude (motoristas e clientes)','todo',0],
-  ['Avaliação do Instagram e da comunicação da marca','todo',0]],
- cnote:'<b>Próximo passo:</b> o cotador de fretes já calcula rota, veículo, prazo e preço; entra o seguro assim que recebermos a tabela. As demais automações começam com os materiais ao lado. Por segurança, não envie login ou senha por mensagem.'},
+  ['Cotador automático de fretes com seguro de carga',70,'Rota pelo CEP, veículo, prazo e preço já funcionam; falta o seguro de carga'],
+  ['Robô de preços de frete do mercado',0],
+  ['Inteligência de mercado (market share) de fretes e preços',0],
+  ['Empresas atendidas pelos transportadores',0],
+  ['Robô de padrões de preços e cotações',0],
+  ['Análise de irregularidades e padrões de fraude',0],
+  ['Avaliação do Instagram e da comunicação',0]],
+ cnote:'As automações começam assim que recebermos os materiais. Por segurança, não envie login ou senha por mensagem.'},
 {id:'recanto',name:'Recanto Almeida',due:'2026-12-15',
- pend:[
-  ['Nome da atendente virtual','wait'],
-  ['Confirmar: horário de entrada e saída, quartos e camas, pets, roupa de cama, carvão, regras de som, Wi-Fi, valores e pagamento','wait'],
-  ['Confirmar se aceita eventos e batismo na piscina','wait']],
+ pend:['Nome da atendente virtual','Horário de entrada e saída, quartos e camas, pets, roupa de cama, carvão, som, Wi-Fi, valores e pagamento','Se aceita eventos e batismo na piscina'],
  dev:[
-  ['Site institucional','doing',90,'No ar; novas seções ("Um dia no Recanto" e "Monte sua estadia") prontas para publicar'],
-  ['Atendente com IA nos parâmetros da Amanda','todo',0],
-  ['Avaliação do Instagram atual','todo',0],
-  ['Estudo da lógica de campanhas no Instagram','todo',0],
-  ['Estratégia digital: materiais e oportunidades','todo',0]],
- cnote:'Veja o site: <a href="https://kelvinsantos-pixel.github.io/recanto-almeida/">kelvinsantos-pixel.github.io/recanto-almeida</a>. As confirmações ao lado entram no site e nas respostas da atendente.'},
+  ['Site institucional',95,'No ar com "Um dia no Recanto" e "Monte sua estadia"; faltam as confirmações do dono'],
+  ['Atendente com IA nos moldes da Amanda',0],
+  ['Avaliação do Instagram atual',0],
+  ['Estudo de campanhas no Instagram',0],
+  ['Estratégia digital',0]],
+ cnote:'Veja o site: <a href="https://kelvinsantos-pixel.github.io/recanto-almeida/">kelvinsantos-pixel.github.io/recanto-almeida</a>'},
 {id:'suprema',name:'Suprema',due:'2026-12-18',
- pend:[['Link do Instagram da Suprema','wait']],
+ pend:['Link do Instagram da Suprema'],
  dev:[
-  ['Estudo de oportunidades de mercado e expansão comercial','doing',0],
-  ['Avaliação do Instagram','todo',0],
-  ['Análise de posicionamento digital e comunicação','todo',0],
-  ['Oportunidades de melhoria e divulgação','todo',0]],
- cnote:'Para avaliar o Instagram, precisamos do link do perfil.'}
+  ['Oportunidades de mercado e expansão comercial',0,'Em estudo'],
+  ['Avaliação do Instagram',0],
+  ['Posicionamento digital e comunicação',0],
+  ['Oportunidades de melhoria e divulgação',0]],
+ cnote:''}
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const t=new Date();const today=new Date(t.getFullYear(),t.getMonth(),t.getDate());
+const t=new Date(),today=new Date(t.getFullYear(),t.getMonth(),t.getDate());
 const days=d=>{const[y,m,dd]=d.split('-').map(Number);return Math.round((new Date(y,m-1,dd)-today)/864e5)};
 const br=d=>d.split('-').reverse().slice(0,2).join('/');
-const items=p=>p.pend.concat(p.dev);
-const pct=p=>Math.round(p.dev.reduce((t,x)=>t+(x[1]==='done'?100:x[2]||0),0)/p.dev.length);
-document.getElementById('board').innerHTML=P.map(p=>{
- const d=days(p.due),w=p.pend.filter(x=>x[1]==='wait').length;
- const lbl=d<0?'atrasado':d===1?'dia':'dias';
- return `<a class="row" href="#${p.id}"><div class="big${d<=2?' late':''}">${Math.abs(d)}<small>${lbl}</small></div>
- <div><div class="nm">${esc(p.name)}</div><div class="meta">${pct(p)}% pronto · ${p.dev.length} entregas${w?` · ${w} aguardando cliente`:''}</div><div class="bar"><i style="width:${pct(p)}%"></i></div></div>
- <div class="when">Retorno ${br(p.due)}<span>${['dom','seg','ter','qua','qui','sex','sáb'][new Date(p.due+'T12:00').getDay()]}</span></div></a>`}).join('');
-document.getElementById('nav').innerHTML=P.map(p=>`<a href="#${p.id}">${esc(p.name)}</a>`).join('');
-const list=(h,a)=>a.length?`<div><h3>${h}</h3><ul>${a.map(([n,s,v,d])=>`<li><span>${esc(n)}${d?`<span class="d">${esc(d)}</span>`:''}${v!=null?`<span class="bar sm"><i style="width:${s==='done'?100:v}%"></i></span>`:''}</span><span class="tag ${S[s][0]}">${v!=null&&s!=='done'?v+'% · ':''}${S[s][1]}</span></li>`).join('')}</ul></div>`:'';
-document.getElementById('projects').innerHTML=P.map(p=>`<section class="proj" id="${p.id}"><h2>${esc(p.name)}</h2>
- <p class="meta">Retorno previsto ${br(p.due)}</p>
- <div class="cols">${list('O que vamos entregar',p.dev)}${list('O que falta receber do cliente',p.pend)}</div>
- <div class="note">${CLIENT?p.cnote:p.note}</div></section>`).join('');
+const left=d=>{const n=days(d);return n<0?`${-n} ${-n===1?'dia':'dias'} de atraso`:n===0?'hoje':`faltam ${n} ${n===1?'dia':'dias'}`};
+const pct=p=>Math.round(p.dev.reduce((a,x)=>a+x[1],0)/p.dev.length);
+if(CLIENT){document.getElementById('intro').textContent='Projetos combinados na reunião de 09/12: quanto já está pronto e o que precisamos receber para seguir.';document.getElementById('foot').textContent='Atualizado em 10/12/2026. Dúvidas ou materiais: fale com o Kelvin.'}
+document.getElementById('sum').innerHTML=P.map(p=>{const v=pct(p),n=days(p.due);return `<a href="#${p.id}"><div class="n">${esc(p.name)}</div><div class="p">${v}%</div><div class="bar"><i style="width:${v}%"></i></div><div class="s">Retorno ${br(p.due)} · ${left(p.due)}</div></a>`}).join('');
+document.getElementById('projects').innerHTML=P.map(p=>{const v=pct(p),n=days(p.due),note=CLIENT?p.cnote:p.note;
+ return `<section id="${p.id}"><div class="top"><h2>${esc(p.name)}</h2><span class="chip${n<=2?' red':''}">Retorno ${br(p.due)} · ${left(p.due)}</span><span class="p">${v}%</span></div>
+ <div class="cols"><div><h3>Entregas</h3><ul class="dl">${p.dev.map(([nm,x,d])=>`<li><div class="row"><b>${esc(nm)}</b><span class="${x>0?'on':''}">${x===100?'Pronto':x+'%'}</span></div>${x>0?`<div class="bar"><i style="width:${x}%"></i></div>`:''}${d?`<div class="d">${esc(d)}</div>`:''}</li>`).join('')}</ul></div>
+ <div class="wait"><h3>Falta receber do cliente (${p.pend.length})</h3>${p.pend.length?`<ul>${p.pend.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<div class="none">Nada pendente.</div>'}</div></div>
+ ${note?`<p class="note">${note}</p>`:''}</section>`}).join('');
 }
 </script>
 </body>
