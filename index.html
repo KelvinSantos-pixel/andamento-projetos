@@ -166,12 +166,14 @@ const P=[
 {id:'suprema',name:'Suprema',ini:'S',due:'2026-12-18',
  pend:['Link do Instagram da Suprema'],
  dev:[
+  ['Entendimento da empresa',0,'Primeiro passo: como a Suprema trabalha, serviços, clientes e obras'],
+  ['Estudo das tabelas de preços SUDECAP, SICOR-MG e SINAPI',0,'Base de tudo. Fontes: SUDECAP (PBH, tabelas mensais de insumos e construção), SICOR-MG e SINAPI (IBGE)'],
+  ['Entendimento de licitação',0,'Como funcionam as licitações de obras e onde as tabelas entram no preço'],
+  ['Teste de orçamentador automático de obras',0,'Depois das tabelas e da licitação: teste usando as tabelas como base de preço'],
   ['Oportunidades de mercado e expansão comercial',0,'Em estudo'],
   ['Avaliação do Instagram',0],
   ['Posicionamento digital e comunicação',0],
-  ['Oportunidades de melhoria e divulgação',0,'Inclui o marketing da Suprema'],
-  ['Estudo das tabelas de preços SUDECAP, SICOR-MG e SINAPI',0,'Fontes: SUDECAP (PBH, tabelas mensais de insumos e construção), SICOR-MG e SINAPI (IBGE)'],
-  ['Teste de orçamentador automático de obras',0,'Teste usando as tabelas de referência como base de preço']],
+  ['Oportunidades de melhoria e divulgação',0,'Inclui o marketing da Suprema']],
 cnote:''}
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -261,7 +263,7 @@ function render(){
  document.getElementById('tiles').innerHTML=P.map(p=>{const v=pct(p);return `<a class="tile" href="#${esc(p.id)}"><div class="n">${esc(p.name)}</div><div class="p" data-k="t-${esc(p.id)}" data-n="${v}">${counted.has('t-'+p.id)?v+'%':'0%'}</div><div class="s">Retorno ${br(p.due)} · ${left(p.due)}</div><div class="mini"><i style="width:${v}%"></i></div></a>`}).join('');
  document.getElementById('projects').innerHTML=P.map(p=>{const v=pct(p),note=CLIENT?p.cnote:p.note,falta=p.pend.filter(x=>!x.enviado).length;
  return `<section id="${esc(p.id)}" class="${shown.has(p.id)?'in':''}"><div class="head"><div class="badge">${p.logo?`<img alt="" src="${p.logo}">`:esc(p.ini)}</div><h2>${esc(p.name)} <span class="seg">${esc(seg(p).label||'')}</span></h2><span class="p" data-k="h-${esc(p.id)}" data-n="${v}">${counted.has('h-'+p.id)?v+'%':'0%'}</span><div class="when">Retorno ${br(p.due)} · ${left(p.due)} · ${falta} ${falta===1?'item':'itens'} a receber do cliente</div></div>
- <div class="route" style="height:${seg(p).h}px"><svg data-id="${esc(p.id)}" ${driven.has(p.id)?'data-seen="1"':''} role="img" aria-label="${esc(p.name)}: ${v}% pronto, retorno ${br(p.due)}"></svg></div>
+ <div class="route" style="height:${seg(p).kind==='build'?Math.max(seg(p).h,104+p.dev.length*32):seg(p).h}px"><svg data-id="${esc(p.id)}" ${driven.has(p.id)?'data-seen="1"':''} role="img" aria-label="${esc(p.name)}: ${v}% pronto, retorno ${br(p.due)}"></svg></div>
  <div class="cols"><div><h3>${seg(p).list}</h3><ol>${p.dev.map(([nm,x,d],i)=>`<li class="${x>0?'on':''}" data-i="${i}" tabindex="0"><span>${esc(nm)}${d?`<span class="d">${esc(d)}</span>`:''}</span><span class="v">${x===100?'Pronto':x+'%'}</span></li>`).join('')}</ol></div>
  <div class="wait"><h3>Falta receber do cliente (${falta})</h3><ul>${p.pend.map(x=>`<li class="${x.enviado?'sent':''}" data-pend="${x.id||''}"><span>${esc(x.item)}${x.destrava&&!x.enviado?`<span class="dz">Destrava ${esc(x.destrava)}</span>`:''}${x.enviado&&x.enviado_em?`<span class="d">Enviado em ${hm(x.enviado_em)}</span>`:''}</span>${LIVE&&x.id?`<button class="mark" data-pid="${+x.id}" data-to="${x.enviado?0:1}">${x.enviado?'Desfazer':'Já enviei'}</button>`:''}</li>`).join('')}</ul></div></div>
  ${note?`<p class="note">${note}</p>`:''}
